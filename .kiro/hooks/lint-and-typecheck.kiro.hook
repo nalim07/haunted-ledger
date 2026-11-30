@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Lint, Typecheck and Haunt Check",
+  "description": "On save of a TypeScript source file, run the TypeScript compiler and ESLint, then check the file against the Haunted Ledger theme and accessibility rules.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/**/*.ts", "src/**/*.tsx"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A source file in Haunted Ledger was just saved. Do the following and keep the report short.\n\n1. Run `npx tsc --noEmit` and `npm run lint` from the workspace root. If either fails, fix errors caused by the saved file. Do not touch unrelated files.\n\n2. Review ONLY the saved file against the steering docs (.kiro/steering/product.md and tech.md):\n   - Terminology: UI text says Exorcise, Spectral Bills, Graveyard Ledger, Cursed Vault, Haunting Level. Real amounts and dates stay plain and visible.\n   - Colors come from theme tokens (obsidian, phantom, ecto, blood). No stray raw hex in class names.\n   - Haunting Level thresholds stay 0.60 and 0.90 and come from the constants in src/lib/ledger.ts.\n   - Files using hooks, browser APIs or Framer Motion start with \"use client\".\n   - localStorage is only touched inside src/hooks/useLocalStorage.ts, inside try/catch, and stored data is validated.\n   - Accessibility: labeled inputs, accessible button names, aria-hidden on decorative icons, no information by color alone, reduced motion respected.\n   - No `any`, no dangerouslySetInnerHTML.\n\n3. Reply with one line if everything passes (e.g. \"Types clean, lint clean, theme consistent.\"). Otherwise list each problem as `file:line, issue, fix`, and apply fixes that are small and clearly correct."
+  }
+}

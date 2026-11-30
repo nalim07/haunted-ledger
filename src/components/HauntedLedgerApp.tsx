@@ -1,0 +1,73 @@
+"use client";
+
+import { useState } from "react";
+import { MotionConfig } from "framer-motion";
+import { useLedger } from "@/hooks/useLedger";
+import type { BanishKind } from "@/lib/types";
+import { AddBillForm } from "./AddBillForm";
+import { Atmosphere } from "./Atmosphere";
+import { BillSections } from "./BillSections";
+import { CursedVault } from "./CursedVault";
+import { GraveyardLedger } from "./GraveyardLedger";
+import { Header } from "./Header";
+
+export function HauntedLedgerApp() {
+  const { state, analysis, isEmpty, setBudget, addBill, exorcise, summonDemo, resetVault } = useLedger();
+  const [notice, setNotice] = useState("");
+
+  function handleExorcise(id: string, outcome: BanishKind) {
+    const bill = exorcise(id, outcome);
+    if (bill) {
+      setNotice(
+        outcome === "paid"
+          ? `${bill.name} has been banished to the graveyard.`
+          : `${bill.name} has been severed forever.`,
+      );
+    }
+  }
+
+  const ready = state && analysis;
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="relative flex min-h-screen flex-col">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-phantom focus:px-3 focus:py-2">
+          Skip to the ledger
+        </a>
+        <Atmosphere level={analysis?.level ?? "calm"} />
+        <Header
+          hasData={!!state && !isEmpty}
+          disabled={!ready}
+          onSummon={summonDemo}
+          onReset={() => {
+            resetVault();
+            setNotice("The vault has been wiped clean.");
+          }}
+        />
+        <main id="main" className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6">
+          {ready ? (
+            <>
+              {isEmpty && (
+                <p className="rounded-xl border border-phantom/40 bg-phantom/10 p-4 text-center text-sm text-purple-200">
+                  The vault is empty and eerily silent. Conjure a bill below, or press <strong>Summon Demo Data</strong> to wake the spirits.
+                </p>
+              )}
+              <CursedVault budget={state.budget} analysis={analysis} onBudgetChange={setBudget} />
+              <BillSections spectral={analysis.spectral} lurking={analysis.lurking} onExorcise={handleExorcise} />
+              <AddBillForm onAdd={addBill} />
+              <GraveyardLedger entries={state.graveyard} />
+            </>
+          ) : (
+            <p role="status" className="py-24 text-center font-gothic text-xl text-zinc-400">
+              Opening the crypt doors…
+            </p>
+          )}
+        </main>
+        <footer className="relative z-10 border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
+          Your ledger lives only in this browser&apos;s LocalStorage. No spirits leave the crypt.
+        </footer>
+        <div role="status" aria-live="polite" className="sr-only">{notice}</div>
+      </div>
+    </MotionConfig>
+  );
+}

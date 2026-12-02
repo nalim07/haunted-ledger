@@ -40,15 +40,17 @@ src/
   components/
     HauntedLedgerApp.tsx  composition root, live-region notice
     Header.tsx            title, Summon Demo Data, Reset Vault
-    Atmosphere.tsx        level-tinted glow, fog, drifting ghosts (decorative)
+    Atmosphere.tsx        spotlight, mist, Possessed vignette, ghosts, film grain (decorative)
+    CornerOrnaments.tsx   gothic SVG corner brackets for the vault panel
+    SpiritIcon.tsx        four SVG spirit moods for bill cards
     CursedVault.tsx       currency selector, budget input, stats, meter
     CurrencySelect.tsx    popular currencies plus any ISO 4217 code
     HauntingMeter.tsx     role="meter" bar with thresholds
     BillSections.tsx      "Spectral Bills" and "Lurking in the Shadows" lists
     SpectralBillCard.tsx  one card, Exorcise / Cancel, banish animation
-    ExorcismBurst.tsx     particle burst
+    ExorcismBurst.tsx     mystic shield, soul wisps, sparks
     AddBillForm.tsx       "Conjure a Bill" form and validation
-    GraveyardLedger.tsx   history list and summary
+    GraveyardLedger.tsx   history as engraved tombstones, plus summary
     CategoryIcon.tsx      category -> Lucide icon
   hooks/
     useLocalStorage.ts    generic external-store hook
@@ -61,6 +63,7 @@ src/
     demo.ts               buildDemoLedger(), newId()
     haunt.ts              per-level labels and Tailwind classes
     money.ts              currency validation, precision, formatMoney()
+    hash.ts               hash01(): stable per-card animation timing
     billInput.ts          bill form validation (rounds to currency precision)
 ```
 
@@ -212,7 +215,7 @@ Exorcising removes the Bill from the running total. A paid recurring Bill gets i
 ## Exorcism flow
 
 1. The user clicks "Exorcise" or "Cancel" on `SpectralBillCard`.
-2. The card sets `banishing` and plays a Framer Motion exit (opacity 0, scale 0.55, y -60, rotate 7, blur 10px) for 850 ms. `ExorcismBurst` renders 18 particles. With reduced motion, the card skips this and calls the action immediately.
+2. The card sets `banishing` and plays a Framer Motion exit (opacity 0, scale 0.55, y -60, rotate 7, blur 10px with a brightness flash) for 850 ms. `ExorcismBurst` renders a light flash, an expanding mystic shield (counter-rotating rings with an inscription band and sigils, a fan of nine squares that each turn their own way, a cog-ringed core, and sparks on the rim), 14 upward soul wisps, and 10 sparks, in green for paid and crimson for cancelled. With reduced motion, the card skips all of this and calls the action immediately.
 3. After 850 ms the card calls `onExorcise(id, outcome)`. `useLedger.exorcise` updates state in one write: it appends a `GraveEntry`, then either removes the Bill or, for a paid subscription, advances its due date.
 4. `analyze` re-runs through `useMemo`, so the meter, stats, and sections update. `HauntedLedgerApp` sets the live-region message.
 5. `AnimatePresence` and `layout` animate the remaining cards into place.
@@ -225,7 +228,16 @@ Pending timers are cleared when a card unmounts.
 
 ## Atmosphere and styling
 
-- `Atmosphere` stacks three gradient layers, one per level, and cross-fades their opacity. It also draws a drifting fog layer, four faint floating ghosts, and a vignette. The layer is `aria-hidden` and `pointer-events-none`.
+- `Atmosphere` stacks these decorative layers, all `aria-hidden` and `pointer-events-none`:
+  - Three overhead spotlights (radial pool plus a faint cone), one per level: emerald for Calm, violet for Uneasy, crimson for Possessed. They cross-fade over 1.4 s and sway slowly.
+  - Two mist layers that drift at different speeds, and four faint floating ghosts.
+  - A crimson edge vignette that fades in only while Possessed and pulses.
+  - A film-grain overlay from an inline SVG (`feTurbulence`) at 5% opacity. It needs no network request.
+- Surfaces use three utilities in `globals.css`: `glass` (frosted dark glass with a specular top edge, layered shadows, and an optional `--glow` halo, used with `backdrop-blur-md`), `stone` (tombstone texture), and `engraved` (letterpress text). Colors are set through lookup tables in `lib/haunt.ts`, never by concatenating class fragments.
+- `CursedVault` is a `glass` panel with `CornerOrnaments` tinted by the level.
+- `HauntingMeter` is a glass tube with a liquid gradient fill, a moving sheen, a halo, filigree end caps, and tick marks at 60% and 90%. The percentage is the largest number on the panel. While Possessed, embers rise from the fill. The `role="meter"` semantics are unchanged.
+- `SpectralBillCard` shows a `SpiritIcon` mood: calm (lurking, asleep), soon (due within 5 days), overdue (furious, takes priority), and breaker (horned, pushes the total over budget). Each spectral card levitates on its own timing from `hash01(bill.id)`, and tilts up to 9 degrees toward a mouse pointer. The status is always also written in a chip.
+- `GraveyardLedger` renders each entry as a stone tablet with an arched top and engraved text. New burials flash in. The first paint does not animate.
 - `CursedVault` sets its border and glow color from `HAUNT[level]` in `lib/haunt.ts`.
 - `globals.css` defines the theme tokens, the keyframes, and a `prefers-reduced-motion` block that turns the CSS animations off.
 - `MotionConfig reducedMotion="user"` makes Framer Motion respect the same setting.

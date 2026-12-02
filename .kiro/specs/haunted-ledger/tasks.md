@@ -109,9 +109,14 @@ All tasks below are complete. Requirement numbers refer to `requirements.md`.
   - `CurrencySelect` in the Cursed Vault header with 17 popular currencies and an "Other code…" field. Budget and bill forms adapt `step`, label, and placeholder. Demo data stays in USD.
   - Unit tests in `src/lib/money.test.ts` and `src/hooks/useLedger.test.ts`.
   - _Requirements: 1, 5, 6, 8_
+- [x] 22. Atmospheric visual upgrade
+  - `Atmosphere` (spotlight per level, mist, Possessed vignette, grain), `glass` / `stone` / `engraved` utilities, `CornerOrnaments`.
+  - Ornate `HauntingMeter` with liquid fill and embers. `SpiritIcon` moods. Staggered levitation and tilt on `SpectralBillCard`.
+  - Mystic-shield `ExorcismBurst` (original SVG, no external assets). Tombstone `GraveyardLedger`.
+  - _Requirements: 9_
 ## Notes
 
-- Tasks 1 to 21 are complete.
+- Tasks 1 to 22 are complete.
 - Requirement numbers refer to `requirements.md`.
 - `src/lib/` stays pure TypeScript so tasks 18 can unit test it without a DOM.
 - Task 16 (verification) must be rerun after any change to config, layout, or routing.
@@ -131,7 +136,8 @@ All tasks below are complete. Requirement numbers refer to `requirements.md`.
     { "id": 7, "tasks": ["15"] },
     { "id": 8, "tasks": ["16", "17"] },
     { "id": 9, "tasks": ["18", "19", "20"] },
-    { "id": 10, "tasks": ["21"] }
+    { "id": 10, "tasks": ["21"] },
+    { "id": 11, "tasks": ["22"] }
   ]
 }
 ```

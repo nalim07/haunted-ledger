@@ -41,6 +41,7 @@ This is not the Next.js from older docs. `AGENTS.md` requires reading the releva
 - Mobile first. Add `sm:`, `lg:` for larger layouts. No horizontal scroll at 320px.
 - Dynamic class names must be complete strings or come from a lookup table (see `lib/haunt.ts`). Never build class names by concatenating fragments.
 - Custom keyframes live in `globals.css` and must be disabled in the `prefers-reduced-motion` block.
+- Shared surfaces are the `glass`, `stone`, and `engraved` utilities in `globals.css`. Tint `glass` with `[--glow:...]` from the lookup table in `lib/haunt.ts`.
 
 ## Framer Motion conventions
 

@@ -145,3 +145,21 @@ Haunted Ledger is a personal finance and subscription tracker with a gothic Hall
 10. Changing the Ledger Currency SHALL NOT change any stored number. The system SHALL NOT convert between currencies. Only the symbol and the displayed precision change.
 11. WHEN the Ledger Currency changes, a polite live region SHALL announce the new currency and that amounts are not converted.
 12. IF `formatMoney` is given a code that is not a valid Currency Code, it SHALL format in `USD` instead of throwing.
+
+### Requirement 9: Atmosphere
+
+**User Story:** As a judge, I want the app to feel like a haunted house, so that the costume is memorable without making the finances harder to read.
+
+#### Acceptance Criteria
+
+1. The page background SHALL show an overhead spotlight that changes smoothly with the Haunting Level: emerald for Calm, violet for Uneasy, crimson for Possessed.
+2. WHILE the level is Possessed, a crimson vignette SHALL pulse around the screen edges.
+3. The background SHALL include drifting mist and a film-grain overlay drawn from an inline SVG, with no network request.
+4. The Cursed Vault, Bill cards, and Graveyard Ledger SHALL be frosted dark glass or stone with a top-edge highlight, and the Cursed Vault SHALL have SVG corner ornaments.
+5. The Haunting Level gauge SHALL show a glowing liquid fill, and the percentage of budget SHALL be the largest number in the Cursed Vault. WHILE the level is Possessed, embers SHALL rise from the fill.
+6. Each Bill card SHALL show an SVG spirit whose mood is overdue, budget breaker, due soon, or lurking, in that order of priority. The status SHALL also be written as text in the card.
+7. Each Spectral Bill card SHALL levitate with its own timing and tilt toward a mouse pointer.
+8. WHEN a Bill is exorcised or severed, the system SHALL play an expanding mystic shield, soul wisps rising, and a dissolving card, within 850 ms.
+9. Each Graveyard Ledger entry SHALL appear as an engraved tombstone, and a new entry SHALL animate in.
+10. WHEN the user prefers reduced motion, all looping animations, embers, the exorcism burst, levitation, and tilt SHALL be disabled and the Bill SHALL banish immediately.
+11. Body text and numbers SHALL keep a contrast ratio of at least 4.5:1 against the glass surfaces.

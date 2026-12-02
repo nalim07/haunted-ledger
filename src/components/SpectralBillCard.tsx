@@ -143,7 +143,7 @@ export function SpectralBillCard({ currency, item, index, onExorcise, onEdit, on
                 <button
                   type="submit"
                   aria-label={`Save changes to ${bill.name}`}
-                  className="inline-flex items-center gap-2 rounded-lg bg-ecto px-4 py-2 text-sm font-semibold text-obsidian transition hover:brightness-110"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-ecto px-5 text-sm font-semibold text-obsidian transition hover:brightness-110"
                 >
                   <Save aria-hidden className="h-4 w-4" /> Save changes
                 </button>

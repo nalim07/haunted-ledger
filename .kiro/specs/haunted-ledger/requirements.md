@@ -12,6 +12,8 @@ Haunted Ledger is a personal finance and subscription tracker with a gothic Hall
 - **Haunting Ratio**: Outstanding Total divided by the monthly budget.
 - **Haunting Level**: Calm, Uneasy, or Possessed, derived from the Haunting Ratio.
 - **Graveyard Ledger**: the history log of banished Bills.
+- **Currency Code**: a 3-letter ISO 4217 code such as `USD` or `IDR`. The ledger has exactly one Currency Code, and `USD` is the default.
+- **Ledger Currency**: the Currency Code that every amount in the vault (Bills, budget, Graveyard entries) is shown in.
 
 ## Requirements
 
@@ -22,7 +24,7 @@ Haunted Ledger is a personal finance and subscription tracker with a gothic Hall
 #### Acceptance Criteria
 
 1. The dashboard SHALL provide a numeric input for the monthly budget limit. A valid change (a finite number of 0 or more) SHALL be saved immediately.
-2. The dashboard SHALL display the Outstanding Total, the remaining safe budget, and the budget limit, formatted as USD.
+2. The dashboard SHALL display the Outstanding Total, the remaining safe budget, and the budget limit, formatted in the Ledger Currency (see Requirement 8).
 3. WHEN the Outstanding Total exceeds the budget, the dashboard SHALL replace "Remaining safe budget" with "Over the limit by" and show the overage in crimson.
 4. The dashboard SHALL display a Haunting Level meter with these levels:
    - Calm when the Haunting Ratio is below 0.60.
@@ -32,7 +34,7 @@ Haunted Ledger is a personal finance and subscription tracker with a gothic Hall
 6. WHEN the Haunting Level changes, the page glow, the vault border color, and the level label SHALL change to match: ectoplasm green for Calm, phantom purple for Uneasy, blood crimson for Possessed.
 7. WHILE the level is Possessed, the level label SHALL flicker.
 8. The meter fill SHALL be capped at 100% width, and the text value SHALL still report a ratio above 100%.
-9. The default budget for a new vault SHALL be $1,000.
+9. The default budget for a new vault SHALL be 1,000 in the Ledger Currency, which is `USD` for a new vault.
 
 ### Requirement 2: Spectral Bills (recurring subscriptions and expenses)
 
@@ -86,11 +88,11 @@ Haunted Ledger is a personal finance and subscription tracker with a gothic Hall
 #### Acceptance Criteria
 
 1. The header SHALL show a "Summon Demo Data" button and a "Reset Vault" button on every screen size.
-2. WHEN the user clicks "Summon Demo Data", the system SHALL replace the vault with a $1,200 budget, 10 Bills, and 3 Graveyard entries.
+2. WHEN the user clicks "Summon Demo Data", the system SHALL replace the vault with a 1,200 budget, 10 Bills, and 3 Graveyard entries, and SHALL set the Ledger Currency to `USD` so the sample figures are realistic.
 3. Demo due dates SHALL be calculated relative to today and SHALL NOT fall after the end of the current month, so the demo works on any date.
 4. The demo SHALL include at least one overdue Bill, Bills due within 5 days, and enough total to reach the Possessed level.
 5. WHEN the vault already contains Bills or Graveyard entries, the first click on "Summon Demo Data" SHALL change the label to a confirmation prompt, and the data SHALL be replaced only on a second click within 4 seconds.
-6. "Reset Vault" SHALL use the same two-step confirmation, and WHEN confirmed SHALL reset the budget to $1,000 and remove all Bills and Graveyard entries.
+6. "Reset Vault" SHALL use the same two-step confirmation, and WHEN confirmed SHALL reset the budget to 1,000, reset the Ledger Currency to `USD`, and remove all Bills and Graveyard entries.
 7. WHEN the vault is empty, the page SHALL show a message that points to "Summon Demo Data" and the add form.
 
 ### Requirement 6: Persistence
@@ -105,6 +107,8 @@ Haunted Ledger is a personal finance and subscription tracker with a gothic Hall
 4. IF a stored Bill or Graveyard entry has an invalid field, the system SHALL drop that entry and keep the valid ones.
 5. IF LocalStorage is unavailable or full, the app SHALL keep working with in-memory state for the session without throwing.
 6. WHEN the ledger changes in another tab, this tab SHALL pick up the change.
+7. The stored ledger SHALL include the Ledger Currency as a Currency Code.
+8. IF the stored Ledger Currency is missing (a ledger saved before currencies existed) or is not a valid Currency Code, the system SHALL use `USD` and SHALL keep the rest of the ledger.
 
 ### Requirement 7: Accessibility
 
@@ -122,3 +126,22 @@ Haunted Ledger is a personal finance and subscription tracker with a gothic Hall
 8. WHEN the user's system requests reduced motion, CSS animations (fog, ghost drift, flicker) SHALL be disabled and Framer Motion animations SHALL be reduced.
 9. Level and status SHALL NOT be conveyed by color alone. Each SHALL also have a text label.
 10. The layout SHALL work from 320px wide phones to desktop with no horizontal scrolling.
+
+### Requirement 8: Universal currency
+
+**User Story:** As a user outside the United States, I want to see my money in my own currency, so that the amounts match what I actually pay.
+
+#### Acceptance Criteria
+
+1. The Cursed Vault header SHALL show a currency selector, labeled "Currency", that defaults to `USD`.
+2. The selector SHALL list these popular currencies with their names: USD, EUR, GBP, JPY, IDR, SGD, MYR, AUD, CAD, KRW, INR, CNY, BRL, MXN, PHP, THB, and VND.
+3. The selector SHALL offer an "Other code…" option that reveals a labeled text field for any other 3-letter ISO 4217 Currency Code.
+4. WHEN the user submits a code in that field, the system SHALL accept it only if it is exactly 3 letters (letters are uppercased as typed) and is a currency code the browser recognizes. Otherwise the system SHALL keep the current currency and show a message in a `role="alert"` region that says what is wrong.
+5. WHEN a currency is chosen, the system SHALL save it in LocalStorage and SHALL show it again after a reload.
+6. WHEN a currency is chosen, every amount in the app (Vault statistics, Bill cards, the Graveyard Ledger) SHALL be formatted with that currency's symbol or code through `Intl.NumberFormat`.
+7. Amounts SHALL be shown with 0 decimal places for IDR, JPY, KRW, and VND, and with the currency's standard number of decimal places for every other currency (2 for USD, EUR, GBP, and similar).
+8. The budget field and the Bill amount field SHALL use `step="1"` for zero-decimal currencies and `step="0.01"` for two-decimal currencies. Their labels SHALL include the Currency Code, for example "Amount (EUR)".
+9. WHEN the user submits a Bill, the system SHALL round the amount to the Ledger Currency's decimal places and SHALL reject an amount that rounds to zero.
+10. Changing the Ledger Currency SHALL NOT change any stored number. The system SHALL NOT convert between currencies. Only the symbol and the displayed precision change.
+11. WHEN the Ledger Currency changes, a polite live region SHALL announce the new currency and that amounts are not converted.
+12. IF `formatMoney` is given a code that is not a valid Currency Code, it SHALL format in `USD` instead of throwing.

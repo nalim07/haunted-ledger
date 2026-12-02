@@ -103,10 +103,15 @@ All tasks below are complete. Requirement numbers refer to `requirements.md`.
 - [x] 18. Unit tests for `analyze`, `levelFor`, `nextDueDate`, `addMonths`, and `parseLedger`.
 - [x] 19. Manual browser pass: keyboard-only walkthrough, screen reader check, 320px layout, reduced-motion mode.
 - [x] 20. Edit-bill flow and optional currency setting.
-
+- [x] 21. Universal currency support (ISO 4217)
+  - `src/lib/money.ts`: code validation, per-currency precision (0 decimals for IDR, JPY, KRW, VND), `moneyStep`, `roundMoney`, and a currency-aware `formatMoney`.
+  - `currency` field on `LedgerState`, validated in `parseLedger` with a safe `USD` fallback. `setCurrency` in `useLedger`.
+  - `CurrencySelect` in the Cursed Vault header with 17 popular currencies and an "Other code…" field. Budget and bill forms adapt `step`, label, and placeholder. Demo data stays in USD.
+  - Unit tests in `src/lib/money.test.ts` and `src/hooks/useLedger.test.ts`.
+  - _Requirements: 1, 5, 6, 8_
 ## Notes
 
-- Tasks 1 to 20 are complete.
+- Tasks 1 to 21 are complete.
 - Requirement numbers refer to `requirements.md`.
 - `src/lib/` stays pure TypeScript so tasks 18 can unit test it without a DOM.
 - Task 16 (verification) must be rerun after any change to config, layout, or routing.
@@ -125,7 +130,8 @@ All tasks below are complete. Requirement numbers refer to `requirements.md`.
     { "id": 6, "tasks": ["12"] },
     { "id": 7, "tasks": ["15"] },
     { "id": 8, "tasks": ["16", "17"] },
-    { "id": 9, "tasks": ["18", "19", "20"] }
+    { "id": 9, "tasks": ["18", "19", "20"] },
+    { "id": 10, "tasks": ["21"] }
   ]
 }
 ```

@@ -41,7 +41,8 @@ src/
     HauntedLedgerApp.tsx  composition root, live-region notice
     Header.tsx            title, Summon Demo Data, Reset Vault
     Atmosphere.tsx        level-tinted glow, fog, drifting ghosts (decorative)
-    CursedVault.tsx       budget input, stats, meter
+    CursedVault.tsx       currency selector, budget input, stats, meter
+    CurrencySelect.tsx    popular currencies plus any ISO 4217 code
     HauntingMeter.tsx     role="meter" bar with thresholds
     BillSections.tsx      "Spectral Bills" and "Lurking in the Shadows" lists
     SpectralBillCard.tsx  one card, Exorcise / Cancel, banish animation
@@ -59,7 +60,8 @@ src/
     dates.ts              local-calendar date helpers
     demo.ts               buildDemoLedger(), newId()
     haunt.ts              per-level labels and Tailwind classes
-    money.ts              USD formatter
+    money.ts              currency validation, precision, formatMoney()
+    billInput.ts          bill form validation (rounds to currency precision)
 ```
 
 ## Components and Interfaces
@@ -74,6 +76,7 @@ RootLayout
       ├─ Header
       ├─ main
       │  ├─ CursedVault
+      │  │  ├─ CurrencySelect
       │  │  └─ HauntingMeter
       │  ├─ BillSections
       │  │  └─ SpectralBillCard (many)
@@ -89,14 +92,17 @@ RootLayout
 
 | Module | Signature | Purpose |
 | --- | --- | --- |
-| `useLedger()` | returns `{ state, analysis, today, isEmpty, setBudget, addBill, exorcise, summonDemo, resetVault }` | Ledger state, actions, and derived analysis. `state` and `analysis` are `null` until hydrated |
+| `useLedger()` | returns `{ state, analysis, today, isEmpty, setBudget, setCurrency, addBill, exorcise, summonDemo, resetVault }` | Ledger state, actions, and derived analysis. `state` and `analysis` are `null` until hydrated |
 | `useLocalStorage<T>(key, default, parse)` | returns `[value \| null, setValue]` | External-store hook with a `null` server snapshot |
 | `useArmedAction(action, ms = 4000)` | two-step confirmation | Arms on first click, runs on second, disarms after `ms` |
 | `analyze(bills, budget, today)` | returns `Analysis` | Annotates Bills and computes `outstanding`, `remaining`, `overBy`, `ratio`, `level`, `spectral`, `lurking` |
 | `levelFor(ratio)` | returns `HauntLevel` | Maps a ratio to Calm, Uneasy, or Possessed |
 | `nextDueDate(due, today)` | returns `string` | Next monthly occurrence after `today` |
 | `buildDemoLedger(today)` | returns `LedgerState` | Demo vault relative to `today` |
-| `formatMoney(n)` | returns `string` | USD formatting |
+| `formatMoney(n, currency = "USD")` | returns `string` | `Intl.NumberFormat` formatting for an ISO 4217 code |
+| `isValidCurrencyCode(code)` | returns `boolean` | True for an uppercase 3-letter code the runtime recognizes |
+| `normalizeCurrency(input)` | returns `string` | Trims and uppercases, returns `USD` for anything invalid |
+| `moneyDigits(currency)` / `moneyStep(currency)` / `roundMoney(n, currency)` | precision helpers | Decimal places, the input `step`, and rounding |
 
 ## Data Models
 
@@ -104,6 +110,7 @@ Key: `haunted-ledger:v1`. Value: one JSON object.
 
 ```ts
 interface LedgerState {
+  currency: string;        // ISO 4217 code, default "USD"
   budget: number;          // >= 0, default 1000
   bills: Bill[];
   graveyard: GraveEntry[]; // newest first, max 200
@@ -112,7 +119,7 @@ interface LedgerState {
 interface Bill {
   id: string;              // crypto.randomUUID() with a fallback
   name: string;            // 1..60 chars
-  amount: number;          // >= 0, 2 decimals
+  amount: number;          // >= 0, plain number in the ledger currency
   category: "Streaming" | "Cloud" | "Fitness" | "Utilities" | "Housing" | "Food" | "Software" | "Other";
   dueDate: string;         // "YYYY-MM-DD", local calendar date
   kind: "subscription" | "one-time";
@@ -133,6 +140,8 @@ Dates are stored as plain `YYYY-MM-DD` strings and parsed as local dates, so a b
 
 `parseLedger` in `useLedger.ts` validates every field when reading. It drops invalid entries, and it falls back to the empty vault if the root value is not an object. The `v1` suffix leaves room for a future migration.
 
+`currency` was added to the `v1` shape after the first release. The change is backward compatible, so the key stays `haunted-ledger:v1`: `parseLedger` runs `normalizeCurrency` on the stored value, and a ledger saved before currencies existed loads as `USD` with all its Bills intact. Older code that reads a newer ledger ignores the extra field.
+
 ### `useLocalStorage` behavior
 
 - Built on `useSyncExternalStore`. The server snapshot is `null`.
@@ -140,6 +149,36 @@ Dates are stored as plain `YYYY-MM-DD` strings and parsed as local dates, so a b
 - Writes go to `localStorage`, update the cache, and notify in-tab subscribers. The `storage` event keeps other tabs in sync.
 - Reads and writes are wrapped in `try/catch`. If storage is blocked or full, state stays in memory.
 - The updater reads the latest value at call time, so rapid actions do not overwrite each other.
+
+## Currency handling
+
+The ledger holds one Currency Code. Amounts are plain numbers in that currency. They are never converted, so switching currency only changes how numbers are drawn.
+
+### `src/lib/money.ts`
+
+- `POPULAR_CURRENCIES` lists the 17 codes shown in the selector.
+- `isValidCurrencyCode(code)` requires `^[A-Z]{3}$` and then checks the code against `Intl.supportedValuesOf("currency")`. On an engine without that function it falls back to constructing an `Intl.NumberFormat`. `Intl.NumberFormat` alone is not enough, because it accepts any well-formed 3-letter code such as `ABC`.
+- `moneyDigits(currency)` returns 0 for IDR, JPY, KRW, and VND. These are forced, because ICU data lists IDR with 2 digits. Every other currency uses the digits that `Intl` reports (2 for USD and EUR, 3 for KWD).
+- `moneyStep(currency)` returns `"1"` for 0 digits and `"0.01"` for 2 digits. `roundMoney` rounds to the same precision.
+- `formatMoney(n, currency)` uses the `en-US` locale with the currency's own digits. Formatters are cached per code. An invalid code is replaced with `USD`, so formatting never throws.
+- `currencySymbol(currency)` reads the currency part from `formatToParts`. It is shown beside the budget field.
+
+The `en-US` locale keeps the output identical on every machine. It shows `$`, `€`, `£`, `¥`, and `₩` directly, and shows a code prefix where the locale has no short symbol, for example `IDR 1,235` and `SGD 1,234.50`. Codes that share a symbol stay distinguishable (`CA$`, `A$`, `MX$`).
+
+### Selector behavior
+
+`CurrencySelect` is a labeled `<select>` with a "Popular" group, a "Current" group (only when the stored code is not popular), and an "Other code…" option. Choosing "Other code…" shows a form with a labeled text field. The field uppercases input as typed and has `maxLength=3`. On submit, an invalid code leaves the current currency in place and shows a message in a `role="alert"` region. A valid code is saved, and the field closes.
+
+### What changing currency does
+
+| Item | Result |
+| --- | --- |
+| Stored numbers (`budget`, `amount`) | Unchanged |
+| Displayed symbol and precision | Follow the new currency, for example `15.99` shows as `$15.99` in USD and `¥16` in JPY |
+| Budget and amount `step`, labels, placeholder | Follow the new currency |
+| New Bills | Rounded to the new currency's precision |
+| Summon Demo Data | Sets the currency to USD, because the sample figures are dollar-scale |
+| Reset Vault | Sets the currency back to USD |
 
 ## Haunting Level calculation
 
@@ -182,7 +221,7 @@ Pending timers are cleared when a card unmounts.
 
 ## Demo data
 
-`buildDemoLedger(today)` returns a $1,200 budget, 10 Bills, and 3 Graveyard entries. Each due date is `today + offset`, clamped to `monthEnd`. One Bill is 2 days overdue. The total is about $1,140, which is 95% of the budget, so the demo opens in Possessed and drops through Uneasy as the user exorcises Bills.
+`buildDemoLedger(today)` returns a 1,200 budget in `USD`, 10 Bills, and 3 Graveyard entries. Each due date is `today + offset`, clamped to `monthEnd`. One Bill is 2 days overdue. The total is about $1,140, which is 95% of the budget, so the demo opens in Possessed and drops through Uneasy as the user exorcises Bills.
 
 ## Atmosphere and styling
 
@@ -199,6 +238,8 @@ Pending timers are cleared when a card unmounts.
 | Corrupt or foreign data in LocalStorage | Invalid entries dropped, or empty vault |
 | LocalStorage blocked or full | In-memory state, no exception |
 | Budget input empty or negative | Not saved, the last valid budget stays |
+| Invalid currency code typed | Current currency kept, message in a `role="alert"` region |
+| Stored currency missing or invalid | `USD`, rest of the ledger kept |
 | Destructive button clicked once | Button shows a confirmation label for 4 seconds |
 
 ## Correctness Properties
@@ -277,5 +318,5 @@ No automated tests exist yet. The plan is:
 
 - Dates use the browser's local time zone.
 - A recurring Bill that is paid reappears only in the month it falls due again.
-- Single currency (USD).
+- No exchange rates. Changing the currency relabels the existing numbers and does not convert them. A user who switches from USD to JPY should re-enter amounts.
 - No automated tests are included yet. `lib/ledger.ts` and `lib/dates.ts` are pure functions and are the first candidates.

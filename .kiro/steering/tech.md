@@ -58,7 +58,7 @@ This is not the Next.js from older docs. `AGENTS.md` requires reading the releva
 4. **Treat stored data as untrusted.** `JSON.parse` returns `unknown`. Validate every field, drop bad entries, and fall back to the default vault.
 5. **Keep the snapshot reference stable.** `useSyncExternalStore` requires it. The hook caches by raw string.
 6. **Use functional updates** (`setState(prev => ...)`) so quick actions do not overwrite each other.
-7. **Version the key.** The key is `haunted-ledger:v1`. A change to the stored shape needs a new version and a migration or a safe reset.
+7. **Version the key.** The key is `haunted-ledger:v1`. A change to the stored shape needs a new version and a migration or a safe reset. Adding a field with a safe default in `parseLedger` (as with `currency`) is backward compatible and keeps `v1`.
 8. **Store dates as `YYYY-MM-DD` local-date strings,** not `Date` objects or UTC timestamps, for due dates. Use ISO timestamps only for event times such as `banishedAt`.
 9. **Bound growth.** The Graveyard is capped at 200 entries.
 10. **Never put secrets or personal identifiers in storage.** Bills hold only a name, amount, category, and date.

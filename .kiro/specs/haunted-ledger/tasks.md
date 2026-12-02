@@ -115,7 +115,7 @@ All tasks below are complete. Requirement numbers refer to `requirements.md`.
   - Mystic-shield `ExorcismBurst` (original SVG, no external assets). Tombstone `GraveyardLedger`.
   - _Requirements: 9_
 - [x] 23. Optional synthesized sound effects
-  - `useSoundFx` (Web Audio, muted by default) and a header toggle. Horror layers: ghost wail on exorcise, creaking door on sever, heartbeat on rising into Possessed.
+  - `useSoundFx` (Web Audio, muted by default) and a header toggle. Horror layers: ghost wail on exorcise, creaking door on sever, a short conjure sound when a bill is added, heartbeat on rising into Possessed.
   - _Requirements: 10_
 
 ## Notes

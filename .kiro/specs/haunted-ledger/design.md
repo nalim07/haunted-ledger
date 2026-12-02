@@ -253,10 +253,11 @@ Pending timers are cleared when a card unmounts.
   - **Exorcise**: rising whoosh, low thump, a ghostly wail (two detuned voices gliding through five pitches with wide vibrato), and an eerie three-note bell chime.
   - **Sever**: falling whoosh, a rusty creaking door (sawtooth through a sweeping resonant filter, chopped at 23 Hz), a short squeak, and a bell note.
   - **Summon**: rising shimmer, an A-minor arpeggio, and a long high bell.
+  - **Conjure** (adding a Bill): a short rising breath, a low bell, and a high answer. It is the quietest effect and plays only when validation passes.
   - **Heartbeat**: three "lub-dub" pairs that quicken and strengthen. It plays when the Haunting Level climbs into Possessed from Calm or Uneasy, never on first load, and not within 2 seconds after Summon Demo Data, which has its own sound.
   - **On**: a short chime when sound is switched on.
   - A feedback delay adds the hollow tail.
-- Levels are measured, not guessed: peaks stay between about 0.1 and 0.16 of full scale, so nothing clips.
+- Levels are measured, not guessed: peaks stay between about 0.05 and 0.16 of full scale, so nothing clips.
 - WHEN the user prefers reduced motion, the whooshes, wail, creak, thump, and heartbeat are skipped. The bell chimes and the Summon arpeggio remain.
 - Every audio call is wrapped in `try/catch`. Sound never raises an error.
 

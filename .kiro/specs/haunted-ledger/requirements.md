@@ -171,5 +171,5 @@ Haunted Ledger is a personal finance and subscription tracker with a gothic Hall
 #### Acceptance Criteria
 
 1. The header SHALL provide a sound toggle that is muted by default, has an accessible name, and exposes its state with `aria-pressed`. The choice SHALL persist across reloads, and an invalid stored value SHALL mean muted.
-2. WHEN sound is on, exorcising SHALL play a ghostly wail with a bell chime, severing SHALL play a creaking door, summoning demo data SHALL play an arpeggio, and the Haunting Level climbing into Possessed SHALL play a heartbeat. The heartbeat SHALL NOT play on first load, nor right after Summon Demo Data. WHEN sound is off, the system SHALL NOT create an audio context.
+2. WHEN sound is on, exorcising SHALL play a ghostly wail with a bell chime, severing SHALL play a creaking door, summoning demo data SHALL play an arpeggio, adding a valid Bill SHALL play a short, quiet conjuring sound (and a failed validation SHALL stay silent), and the Haunting Level climbing into Possessed SHALL play a heartbeat. The heartbeat SHALL NOT play on first load, nor right after Summon Demo Data. WHEN sound is off, the system SHALL NOT create an audio context.
 3. WHEN the user prefers reduced motion, sound SHALL be limited to soft bell chimes and the Summon arpeggio, with no whoosh, wail, creak, thump, or heartbeat.

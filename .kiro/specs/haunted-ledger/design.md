@@ -39,7 +39,7 @@ src/
     globals.css           theme tokens, keyframes, reduced-motion rules
   components/
     HauntedLedgerApp.tsx  composition root, live-region notice
-    Header.tsx            title, Summon Demo Data, Reset Vault
+    Header.tsx            title, Summon Demo Data, Reset Vault, sound toggle
     Atmosphere.tsx        spotlight, mist, Possessed vignette, ghosts, film grain (decorative)
     CornerOrnaments.tsx   gothic SVG corner brackets for the vault panel
     SpiritIcon.tsx        four SVG spirit moods for bill cards
@@ -55,6 +55,7 @@ src/
   hooks/
     useLocalStorage.ts    generic external-store hook
     useLedger.ts          ledger state, actions, derived analysis
+    useSoundFx.ts         Web Audio sound effects, mute preference
     useArmedAction.ts     two-step confirmation for destructive buttons
   lib/
     types.ts              Bill, GraveEntry, LedgerState, constants
@@ -215,7 +216,7 @@ Exorcising removes the Bill from the running total. A paid recurring Bill gets i
 ## Exorcism flow
 
 1. The user clicks "Exorcise" or "Cancel" on `SpectralBillCard`.
-2. The card sets `banishing` and plays a Framer Motion exit (opacity 0, scale 0.55, y -60, rotate 7, blur 10px with a brightness flash) for 850 ms. `ExorcismBurst` renders a light flash, an expanding mystic shield (counter-rotating rings with an inscription band and sigils, a fan of nine squares that each turn their own way, a cog-ringed core, and sparks on the rim), 14 upward soul wisps, and 10 sparks, in green for paid and crimson for cancelled. With reduced motion, the card skips all of this and calls the action immediately.
+2. The card sets `banishing`, calls `onBanishStart` (which plays the sound), and plays a Framer Motion exit (opacity 0, scale 0.55, y -60, rotate 7, blur 10px with a brightness flash) for 850 ms. `ExorcismBurst` renders a light flash, an expanding mystic shield (counter-rotating rings with an inscription band and sigils, a fan of nine squares that each turn their own way, a cog-ringed core, and sparks on the rim), 14 upward soul wisps, and 10 sparks, in green for paid and crimson for cancelled. With reduced motion, the card skips all of this and calls the action immediately.
 3. After 850 ms the card calls `onExorcise(id, outcome)`. `useLedger.exorcise` updates state in one write: it appends a `GraveEntry`, then either removes the Bill or, for a paid subscription, advances its due date.
 4. `analyze` re-runs through `useMemo`, so the meter, stats, and sections update. `HauntedLedgerApp` sets the live-region message.
 5. `AnimatePresence` and `layout` animate the remaining cards into place.
@@ -242,6 +243,23 @@ Pending timers are cleared when a card unmounts.
 - `globals.css` defines the theme tokens, the keyframes, and a `prefers-reduced-motion` block that turns the CSS animations off.
 - `MotionConfig reducedMotion="user"` makes Framer Motion respect the same setting.
 
+## Sound effects
+
+`useSoundFx` synthesizes all sounds with the Web Audio API. There are no audio files.
+
+- The sound toggle is in the header. It is muted by default. The preference is stored under its own key, `haunted-ledger:sound:v1`, through `useLocalStorage`, so the ledger schema is untouched. A missing or invalid value means muted.
+- The `AudioContext` is created lazily on the first sound after a user click, which satisfies browser autoplay rules. Nothing is created while muted.
+- Sounds:
+  - **Exorcise**: rising whoosh, low thump, a ghostly wail (two detuned voices gliding through five pitches with wide vibrato), and an eerie three-note bell chime.
+  - **Sever**: falling whoosh, a rusty creaking door (sawtooth through a sweeping resonant filter, chopped at 23 Hz), a short squeak, and a bell note.
+  - **Summon**: rising shimmer, an A-minor arpeggio, and a long high bell.
+  - **Heartbeat**: three "lub-dub" pairs that quicken and strengthen. It plays when the Haunting Level climbs into Possessed from Calm or Uneasy, never on first load, and not within 2 seconds after Summon Demo Data, which has its own sound.
+  - **On**: a short chime when sound is switched on.
+  - A feedback delay adds the hollow tail.
+- Levels are measured, not guessed: peaks stay between about 0.1 and 0.16 of full scale, so nothing clips.
+- WHEN the user prefers reduced motion, the whooshes, wail, creak, thump, and heartbeat are skipped. The bell chimes and the Summon arpeggio remain.
+- Every audio call is wrapped in `try/catch`. Sound never raises an error.
+
 ## Error handling
 
 | Case | Behavior |
@@ -253,6 +271,7 @@ Pending timers are cleared when a card unmounts.
 | Invalid currency code typed | Current currency kept, message in a `role="alert"` region |
 | Stored currency missing or invalid | `USD`, rest of the ledger kept |
 | Destructive button clicked once | Button shows a confirmation label for 4 seconds |
+| Web Audio unavailable or blocked | No sound, no error |
 
 ## Correctness Properties
 

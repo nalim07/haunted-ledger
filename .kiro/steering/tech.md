@@ -47,6 +47,7 @@ This is not the Next.js from older docs. `AGENTS.md` requires reading the releva
 
 - Wrap the app in `<MotionConfig reducedMotion="user">`.
 - Use `useReducedMotion()` where behavior (not only visuals) changes, such as skipping the banish delay.
+- Pass `useSoundFx` through `HauntedLedgerApp`. Web Audio code stays in hooks, never in `src/lib/`.
 - Banish animation is 850 ms. Clear any `setTimeout` in an effect cleanup.
 - Use `AnimatePresence` and `layout` for list changes. Keep keys stable (bill `id`).
 - Decorative animation goes in `aria-hidden` elements.

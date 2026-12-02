@@ -163,3 +163,13 @@ Haunted Ledger is a personal finance and subscription tracker with a gothic Hall
 9. Each Graveyard Ledger entry SHALL appear as an engraved tombstone, and a new entry SHALL animate in.
 10. WHEN the user prefers reduced motion, all looping animations, embers, the exorcism burst, levitation, and tilt SHALL be disabled and the Bill SHALL banish immediately.
 11. Body text and numbers SHALL keep a contrast ratio of at least 4.5:1 against the glass surfaces.
+
+### Requirement 10: Sound effects
+
+**User Story:** As a player, I want optional spooky sound, so that the rituals feel real without surprising me.
+
+#### Acceptance Criteria
+
+1. The header SHALL provide a sound toggle that is muted by default, has an accessible name, and exposes its state with `aria-pressed`. The choice SHALL persist across reloads, and an invalid stored value SHALL mean muted.
+2. WHEN sound is on, exorcising SHALL play a ghostly wail with a bell chime, severing SHALL play a creaking door, summoning demo data SHALL play an arpeggio, and the Haunting Level climbing into Possessed SHALL play a heartbeat. The heartbeat SHALL NOT play on first load, nor right after Summon Demo Data. WHEN sound is off, the system SHALL NOT create an audio context.
+3. WHEN the user prefers reduced motion, sound SHALL be limited to soft bell chimes and the Summon arpeggio, with no whoosh, wail, creak, thump, or heartbeat.

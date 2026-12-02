@@ -114,9 +114,13 @@ All tasks below are complete. Requirement numbers refer to `requirements.md`.
   - Ornate `HauntingMeter` with liquid fill and embers. `SpiritIcon` moods. Staggered levitation and tilt on `SpectralBillCard`.
   - Mystic-shield `ExorcismBurst` (original SVG, no external assets). Tombstone `GraveyardLedger`.
   - _Requirements: 9_
+- [x] 23. Optional synthesized sound effects
+  - `useSoundFx` (Web Audio, muted by default) and a header toggle. Horror layers: ghost wail on exorcise, creaking door on sever, heartbeat on rising into Possessed.
+  - _Requirements: 10_
+
 ## Notes
 
-- Tasks 1 to 22 are complete.
+- Tasks 1 to 23 are complete.
 - Requirement numbers refer to `requirements.md`.
 - `src/lib/` stays pure TypeScript so tasks 18 can unit test it without a DOM.
 - Task 16 (verification) must be rerun after any change to config, layout, or routing.
@@ -137,7 +141,8 @@ All tasks below are complete. Requirement numbers refer to `requirements.md`.
     { "id": 8, "tasks": ["16", "17"] },
     { "id": 9, "tasks": ["18", "19", "20"] },
     { "id": 10, "tasks": ["21"] },
-    { "id": 11, "tasks": ["22"] }
+    { "id": 11, "tasks": ["22"] },
+    { "id": 12, "tasks": ["23"] }
   ]
 }
 ```

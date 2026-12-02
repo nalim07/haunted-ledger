@@ -13,9 +13,10 @@ interface Props {
   lurking: AnnotatedBill[];
   onExorcise: (id: string, outcome: BanishKind) => void;
   onEdit: (id: string, fields: BillFields) => void;
+  onBanishStart?: (outcome: BanishKind) => void;
 }
 
-export function BillSections({ currency, spectral, lurking, onExorcise, onEdit }: Props) {
+export function BillSections({ currency, spectral, lurking, onExorcise, onEdit, onBanishStart }: Props) {
   return (
     <>
       <section aria-labelledby="spectral-title">
@@ -33,7 +34,7 @@ export function BillSections({ currency, spectral, lurking, onExorcise, onEdit }
           <ul className="flex flex-col gap-3">
             <AnimatePresence mode="popLayout">
               {spectral.map((it, i) => (
-                <SpectralBillCard currency={currency} key={it.bill.id} item={it} index={i} onExorcise={onExorcise} onEdit={onEdit} />
+                <SpectralBillCard currency={currency} key={it.bill.id} item={it} index={i} onExorcise={onExorcise} onEdit={onEdit} onBanishStart={onBanishStart} />
               ))}
             </AnimatePresence>
           </ul>
@@ -53,7 +54,7 @@ export function BillSections({ currency, spectral, lurking, onExorcise, onEdit }
           <ul className="flex flex-col gap-3">
             <AnimatePresence mode="popLayout">
               {lurking.map((it, i) => (
-                <SpectralBillCard currency={currency} key={it.bill.id} item={it} index={i} onExorcise={onExorcise} onEdit={onEdit} />
+                <SpectralBillCard currency={currency} key={it.bill.id} item={it} index={i} onExorcise={onExorcise} onEdit={onEdit} onBanishStart={onBanishStart} />
               ))}
             </AnimatePresence>
           </ul>

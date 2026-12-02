@@ -20,6 +20,8 @@ interface Props {
   index: number;
   onExorcise: (id: string, outcome: BanishKind) => void;
   onEdit: (id: string, fields: BillFields) => void;
+  /** Fires the moment the ritual starts, before the animation runs. */
+  onBanishStart?: (outcome: BanishKind) => void;
 }
 
 const BANISH_MS = 850;
@@ -38,7 +40,7 @@ function moodFor(item: AnnotatedBill): SpiritMood {
   return "calm";
 }
 
-export function SpectralBillCard({ currency, item, index, onExorcise, onEdit }: Props) {
+export function SpectralBillCard({ currency, item, index, onExorcise, onEdit, onBanishStart }: Props) {
   const { bill, spectral, overdue, overBudget, daysUntil } = item;
   const reduce = useReducedMotion();
   const [editing, setEditing] = useState(false);
@@ -58,6 +60,7 @@ export function SpectralBillCard({ currency, item, index, onExorcise, onEdit }: 
 
   function banish(outcome: BanishKind) {
     if (banishing) return;
+    onBanishStart?.(outcome);
     rx.set(0);
     ry.set(0);
     if (reduce) {

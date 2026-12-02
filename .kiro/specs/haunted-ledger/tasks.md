@@ -98,15 +98,15 @@ All tasks below are complete. Requirement numbers refer to `requirements.md`.
 - [x] 17. Add hackathon artifacts
   - `.kiro/specs`, `.kiro/steering`, `.kiro/hooks`. Confirm `.kiro/` is not git-ignored.
 
-### Follow-ups (not started)
+### Follow-ups
 
-- [ ] 18. Unit tests for `analyze`, `levelFor`, `nextDueDate`, `addMonths`, and `parseLedger`.
-- [ ] 19. Manual browser pass: keyboard-only walkthrough, screen reader check, 320px layout, reduced-motion mode.
-- [ ] 20. Edit-bill flow and optional currency setting.
+- [x] 18. Unit tests for `analyze`, `levelFor`, `nextDueDate`, `addMonths`, and `parseLedger`.
+- [x] 19. Manual browser pass: keyboard-only walkthrough, screen reader check, 320px layout, reduced-motion mode.
+- [x] 20. Edit-bill flow and optional currency setting.
 
 ## Notes
 
-- Tasks 1 to 17 are complete. Tasks 18 to 20 are follow-ups and are not started.
+- Tasks 1 to 20 are complete.
 - Requirement numbers refer to `requirements.md`.
 - `src/lib/` stays pure TypeScript so tasks 18 can unit test it without a DOM.
 - Task 16 (verification) must be rerun after any change to config, layout, or routing.

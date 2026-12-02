@@ -13,7 +13,7 @@ import { GraveyardLedger } from "./GraveyardLedger";
 import { Header } from "./Header";
 
 export function HauntedLedgerApp() {
-  const { state, analysis, isEmpty, setBudget, addBill, updateBill, exorcise, summonDemo, resetVault } = useLedger();
+  const { state, analysis, isEmpty, setBudget, setCurrency, addBill, updateBill, exorcise, summonDemo, resetVault } = useLedger();
   const [notice, setNotice] = useState("");
 
   function handleEdit(id: string, fields: BillFields) {
@@ -23,6 +23,11 @@ export function HauntedLedgerApp() {
 
   function handleSummon() {
     summonDemo();
+  }
+
+  function handleCurrency(code: string) {
+    setCurrency(code);
+    setNotice(`Currency set to ${code}. Amounts are not converted.`);
   }
 
   function handleExorcise(id: string, outcome: BanishKind) {
@@ -62,10 +67,10 @@ export function HauntedLedgerApp() {
                   The vault is empty and eerily silent. Conjure a bill below, or press <strong>Summon Demo Data</strong> to wake the spirits.
                 </p>
               )}
-              <CursedVault budget={state.budget} analysis={analysis} onBudgetChange={setBudget} />
-              <BillSections spectral={analysis.spectral} lurking={analysis.lurking} onExorcise={handleExorcise} onEdit={handleEdit} />
-              <AddBillForm onAdd={addBill} />
-              <GraveyardLedger entries={state.graveyard} />
+              <CursedVault currency={state.currency} onCurrencyChange={handleCurrency} budget={state.budget} analysis={analysis} onBudgetChange={setBudget} />
+              <BillSections currency={state.currency} spectral={analysis.spectral} lurking={analysis.lurking} onExorcise={handleExorcise} onEdit={handleEdit} />
+              <AddBillForm currency={state.currency} onAdd={addBill} />
+              <GraveyardLedger entries={state.graveyard} currency={state.currency} />
             </>
           ) : (
             <p role="status" className="py-24 text-center font-gothic text-xl text-zinc-400">

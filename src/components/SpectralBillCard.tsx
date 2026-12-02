@@ -13,6 +13,7 @@ import { BillForm } from "./BillForm";
 import { ExorcismBurst } from "./ExorcismBurst";
 
 interface Props {
+  currency: string;
   item: AnnotatedBill;
   index: number;
   onExorcise: (id: string, outcome: BanishKind) => void;
@@ -28,7 +29,7 @@ function dueLabel(days: number) {
   return `Due in ${days} days`;
 }
 
-export function SpectralBillCard({ item, index, onExorcise, onEdit }: Props) {
+export function SpectralBillCard({ currency, item, index, onExorcise, onEdit }: Props) {
   const { bill, spectral, overdue, overBudget, daysUntil } = item;
   const reduce = useReducedMotion();
   const [editing, setEditing] = useState(false);
@@ -89,6 +90,7 @@ export function SpectralBillCard({ item, index, onExorcise, onEdit }: Props) {
           >
             <BillForm
               idPrefix={`edit-${bill.id}`}
+              currency={currency}
               ariaLabel={`Edit ${bill.name}`}
               initial={{ name: bill.name, amount: bill.amount, category: bill.category, dueDate: bill.dueDate, kind: bill.kind }}
               autoFocus
@@ -110,7 +112,7 @@ export function SpectralBillCard({ item, index, onExorcise, onEdit }: Props) {
           </section>
         ) : (
         <motion.article
-          aria-label={`${bill.name}, ${formatMoney(bill.amount)}, ${dueLabel(daysUntil)}`}
+          aria-label={`${bill.name}, ${formatMoney(bill.amount, currency)}, ${dueLabel(daysUntil)}`}
           animate={spectral && !banishing ? { y: [0, -6, 0] } : { y: 0 }}
           transition={spectral ? { duration: 4 + (index % 3), repeat: Infinity, ease: "easeInOut", delay: index * 0.35 } : undefined}
           className={`flex flex-col gap-3 rounded-2xl border p-4 backdrop-blur sm:flex-row sm:items-center ${tone}`}
@@ -133,7 +135,7 @@ export function SpectralBillCard({ item, index, onExorcise, onEdit }: Props) {
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-            <span className="text-xl font-bold tabular-nums text-bone">{formatMoney(bill.amount)}</span>
+            <span className="text-xl font-bold tabular-nums text-bone">{formatMoney(bill.amount, currency)}</span>
             <div className="flex flex-wrap gap-2">
               <button
                 ref={editBtn}

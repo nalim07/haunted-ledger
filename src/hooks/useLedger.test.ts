@@ -23,7 +23,7 @@ const goodGrave = {
 
 describe("parseLedger", () => {
   it("round-trips a valid ledger", () => {
-    const state = { budget: 750, bills: [goodBill], graveyard: [goodGrave] };
+    const state = { currency: "EUR", budget: 750, bills: [goodBill], graveyard: [goodGrave] };
     expect(parseLedger(JSON.parse(JSON.stringify(state)))).toEqual(state);
   });
 
@@ -33,6 +33,7 @@ describe("parseLedger", () => {
 
   it("uses defaults for missing or non-array collections", () => {
     expect(parseLedger({ budget: 5, bills: "x", graveyard: {} })).toEqual({
+      currency: "USD",
       budget: 5,
       bills: [],
       graveyard: [],
@@ -41,6 +42,21 @@ describe("parseLedger", () => {
 
   it.each([-1, NaN, Infinity, "100", null])("rejects budget %j", (budget) => {
     expect(parseLedger({ budget, bills: [], graveyard: [] }).budget).toBe(EMPTY_LEDGER.budget);
+  });
+
+  it("defaults to USD for a ledger saved before currencies existed", () => {
+    expect(parseLedger({ budget: 5, bills: [], graveyard: [] }).currency).toBe("USD");
+  });
+
+  it("keeps a valid currency and leaves stored amounts untouched", () => {
+    const out = parseLedger({ currency: "JPY", budget: 15.99, bills: [{ ...goodBill, amount: 15.99 }], graveyard: [] });
+    expect(out.currency).toBe("JPY");
+    expect(out.budget).toBe(15.99);
+    expect(out.bills[0].amount).toBe(15.99);
+  });
+
+  it.each(["usd", "US", "USDX", "ABC", "", 840, null, {}])("falls back to USD for invalid currency %j", (currency) => {
+    expect(parseLedger({ currency, budget: 1, bills: [], graveyard: [] }).currency).toBe("USD");
   });
 
   it("accepts a zero budget", () => {

@@ -1,3 +1,5 @@
+import { DEFAULT_CURRENCY } from "./money";
+
 export const CATEGORIES = [
   "Streaming",
   "Cloud",
@@ -36,12 +38,15 @@ export interface GraveEntry {
 }
 
 export interface LedgerState {
+  /** ISO 4217 code. Amounts are plain numbers in this currency; changing it never converts them. */
+  currency: string;
   budget: number;
   bills: Bill[];
   graveyard: GraveEntry[];
 }
 
 export const EMPTY_LEDGER: LedgerState = {
+  currency: DEFAULT_CURRENCY,
   budget: 1000,
   bills: [],
   graveyard: [],

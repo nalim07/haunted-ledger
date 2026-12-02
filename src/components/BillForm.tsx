@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { todayISO } from "@/lib/dates";
 import { validateBillDraft, type BillFields } from "@/lib/billInput";
+import { moneyDigits, moneyStep } from "@/lib/money";
 import { CATEGORIES, type BillKind, type Category } from "@/lib/types";
 
 const field =
@@ -11,6 +12,8 @@ const field =
 interface Props {
   /** Unique per form instance, so ids and radio names do not collide. */
   idPrefix: string;
+  /** ISO 4217 code that the amount is entered in. */
+  currency: string;
   initial?: BillFields;
   submitLabel: React.ReactNode;
   /** Optional accessible name for the form (used by the edit form). */
@@ -22,7 +25,7 @@ interface Props {
   autoFocus?: boolean;
 }
 
-export function BillForm({ idPrefix, initial, submitLabel, ariaLabel, onSubmit, onCancel, resetOnSubmit, autoFocus }: Props) {
+export function BillForm({ idPrefix, currency, initial, submitLabel, ariaLabel, onSubmit, onCancel, resetOnSubmit, autoFocus }: Props) {
   const [name, setName] = useState(initial?.name ?? "");
   const [amount, setAmount] = useState(initial ? String(initial.amount) : "");
   const [category, setCategory] = useState<Category>(initial?.category ?? "Streaming");
@@ -37,7 +40,7 @@ export function BillForm({ idPrefix, initial, submitLabel, ariaLabel, onSubmit, 
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    const result = validateBillDraft({ name, amount, category, dueDate, kind });
+    const result = validateBillDraft({ name, amount, category, dueDate, kind }, currency);
     setErrors(result.ok ? [] : result.errors);
     if (!result.ok) return;
     onSubmit(result.value);
@@ -56,8 +59,8 @@ export function BillForm({ idPrefix, initial, submitLabel, ariaLabel, onSubmit, 
         <input ref={nameRef} id={id("name")} className={field} value={name} maxLength={60} placeholder="Nightflix Premium" onChange={(e) => setName(e.target.value)} />
       </div>
       <div>
-        <label htmlFor={id("amount")} className="mb-1 block text-sm text-zinc-300">Amount ($)</label>
-        <input id={id("amount")} className={field} type="number" inputMode="decimal" min={0} step="0.01" value={amount} placeholder="9.99" onChange={(e) => setAmount(e.target.value)} />
+        <label htmlFor={id("amount")} className="mb-1 block text-sm text-zinc-300">Amount ({currency})</label>
+        <input id={id("amount")} className={field} type="number" inputMode="decimal" min={0} step={moneyStep(currency)} value={amount} placeholder={moneyDigits(currency) === 0 ? "1000" : "9.99"} onChange={(e) => setAmount(e.target.value)} />
       </div>
       <div>
         <label htmlFor={id("category")} className="mb-1 block text-sm text-zinc-300">Category</label>

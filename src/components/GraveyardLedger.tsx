@@ -3,7 +3,7 @@ import { formatTimestamp } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { GraveEntry } from "@/lib/types";
 
-export function GraveyardLedger({ entries }: { entries: GraveEntry[] }) {
+export function GraveyardLedger({ entries, currency }: { entries: GraveEntry[]; currency: string }) {
   const paid = entries.filter((e) => e.outcome === "paid").reduce((s, e) => s + e.amount, 0);
   const saved = entries.filter((e) => e.outcome === "cancelled").reduce((s, e) => s + e.amount, 0);
 
@@ -15,7 +15,7 @@ export function GraveyardLedger({ entries }: { entries: GraveEntry[] }) {
       <p className="mb-4 text-sm text-zinc-400">
         {entries.length === 0
           ? "No souls laid to rest. Exorcise a bill and it will be buried here."
-          : `${entries.length} soul${entries.length === 1 ? "" : "s"} at rest · ${formatMoney(paid)} paid · ${formatMoney(saved)}/mo saved by severing`}
+          : `${entries.length} soul${entries.length === 1 ? "" : "s"} at rest · ${formatMoney(paid, currency)} paid · ${formatMoney(saved, currency)}/mo saved by severing`}
       </p>
       {entries.length > 0 && (
         <ul tabIndex={0} aria-label="Banished bills" className="max-h-80 divide-y divide-zinc-800 overflow-y-auto rounded-lg border border-zinc-800">
@@ -32,7 +32,7 @@ export function GraveyardLedger({ entries }: { entries: GraveEntry[] }) {
                   {e.outcome === "paid" ? "banished" : "severed"} {formatTimestamp(e.banishedAt)}
                 </span>
               </div>
-              <span className="shrink-0 tabular-nums text-zinc-400">{formatMoney(e.amount)}</span>
+              <span className="shrink-0 tabular-nums text-zinc-400">{formatMoney(e.amount, currency)}</span>
             </li>
           ))}
         </ul>

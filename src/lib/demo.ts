@@ -1,4 +1,5 @@
 import { addDays, endOfMonthISO } from "./dates";
+import { DEFAULT_CURRENCY } from "./money";
 import type { Bill, Category, GraveEntry, LedgerState } from "./types";
 
 export function newId(): string {
@@ -40,6 +41,8 @@ export function buildDemoLedger(today: string): LedgerState {
   });
 
   return {
+    // Demo figures are dollar-scale, so the demo always opens in USD.
+    currency: DEFAULT_CURRENCY,
     budget: 1200,
     bills: [
       bill("Midnight Pizza Tab", 28, "Food", 1, "one-time"),

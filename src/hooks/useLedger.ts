@@ -4,6 +4,7 @@ import { useCallback, useMemo } from "react";
 import { isISODate, todayISO } from "@/lib/dates";
 import { buildDemoLedger, newId } from "@/lib/demo";
 import { analyze, nextDueDate } from "@/lib/ledger";
+import { isValidCurrencyCode, normalizeCurrency } from "@/lib/money";
 import {
   CATEGORIES,
   EMPTY_LEDGER,
@@ -51,7 +52,13 @@ export function parseLedger(raw: unknown): LedgerState {
         ? [{ id: g.id, name: g.name, amount: g.amount, category: g.category, kind: g.kind, outcome: g.outcome, banishedAt: g.banishedAt }]
         : [],
   );
-  return { budget: isMoney(raw.budget) ? raw.budget : EMPTY_LEDGER.budget, bills, graveyard };
+  // `currency` was added after v1 shipped: a missing or invalid value safely becomes USD.
+  return {
+    currency: normalizeCurrency(raw.currency),
+    budget: isMoney(raw.budget) ? raw.budget : EMPTY_LEDGER.budget,
+    bills,
+    graveyard,
+  };
 }
 
 export type NewBill = Omit<Bill, "id">;
@@ -67,6 +74,15 @@ export function useLedger() {
 
   const setBudget = useCallback(
     (budget: number) => setState((s) => ({ ...s, budget })),
+    [setState],
+  );
+
+  /** Switch display currency. Stored amounts are not converted. Invalid codes are ignored. */
+  const setCurrency = useCallback(
+    (code: string) => {
+      if (!isValidCurrencyCode(code)) return;
+      setState((s) => ({ ...s, currency: code }));
+    },
     [setState],
   );
 
@@ -127,5 +143,5 @@ export function useLedger() {
 
   const isEmpty = !!state && state.bills.length === 0 && state.graveyard.length === 0;
 
-  return { state, analysis, today, isEmpty, setBudget, addBill, updateBill, exorcise, summonDemo, resetVault };
+  return { state, analysis, today, isEmpty, setBudget, setCurrency, addBill, updateBill, exorcise, summonDemo, resetVault };
 }

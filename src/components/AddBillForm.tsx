@@ -6,7 +6,7 @@ import { BillForm } from "./BillForm";
 
 export function AddBillForm({ currency, onAdd }: { currency: string; onAdd: (b: NewBill) => void }) {
   return (
-    <section aria-labelledby="add-title" className="rounded-2xl border border-zinc-800 bg-crypt/80 p-5 backdrop-blur sm:p-6">
+    <section aria-labelledby="add-title" className="glass rounded-2xl border border-white/10 p-5 backdrop-blur-md sm:p-6">
       <h2 id="add-title" className="font-gothic text-xl font-extrabold">Conjure a Bill</h2>
       <p className="mb-4 text-sm text-zinc-400">Name the thing that haunts you.</p>
       <BillForm

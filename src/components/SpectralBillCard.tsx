@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { Flame, Ghost, Pencil, Save, Scissors } from "lucide-react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { Flame, Pencil, Save, Scissors } from "lucide-react";
 import type { BillFields } from "@/lib/billInput";
 import { formatDate } from "@/lib/dates";
+import { hash01 } from "@/lib/hash";
 import { formatMoney } from "@/lib/money";
 import type { AnnotatedBill } from "@/lib/ledger";
 import type { BanishKind } from "@/lib/types";
-import { CategoryIcon } from "./CategoryIcon";
 import { BillForm } from "./BillForm";
+import { CategoryIcon } from "./CategoryIcon";
 import { ExorcismBurst } from "./ExorcismBurst";
+import { SpiritIcon, type SpiritMood } from "./SpiritIcon";
 
 interface Props {
   currency: string;
@@ -29,6 +31,13 @@ function dueLabel(days: number) {
   return `Due in ${days} days`;
 }
 
+function moodFor(item: AnnotatedBill): SpiritMood {
+  if (item.overdue) return "overdue";
+  if (item.overBudget) return "breaker";
+  if (item.dueSoon) return "soon";
+  return "calm";
+}
+
 export function SpectralBillCard({ currency, item, index, onExorcise, onEdit }: Props) {
   const { bill, spectral, overdue, overBudget, daysUntil } = item;
   const reduce = useReducedMotion();
@@ -37,12 +46,20 @@ export function SpectralBillCard({ currency, item, index, onExorcise, onEdit }: 
   const [banishing, setBanishing] = useState<BanishKind | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // 3D tilt toward the pointer.
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const tiltX = useSpring(rx, { stiffness: 180, damping: 16 });
+  const tiltY = useSpring(ry, { stiffness: 180, damping: 16 });
+
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
   function banish(outcome: BanishKind) {
     if (banishing) return;
+    rx.set(0);
+    ry.set(0);
     if (reduce) {
       onExorcise(bill.id, outcome);
       return;
@@ -60,12 +77,32 @@ export function SpectralBillCard({ currency, item, index, onExorcise, onEdit }: 
     requestAnimationFrame(() => editBtn.current?.focus());
   }
 
+  function onPointerMove(e: React.PointerEvent<HTMLElement>) {
+    if (reduce || banishing || e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    ry.set((((e.clientX - r.left) / r.width) - 0.5) * 9);
+    rx.set(-(((e.clientY - r.top) / r.height) - 0.5) * 7);
+  }
+
+  function resetTilt() {
+    rx.set(0);
+    ry.set(0);
+  }
+
   const danger = overdue || overBudget;
+  const mood = moodFor(item);
   const tone = !spectral
-    ? "border-zinc-800 bg-crypt/70"
+    ? "border-white/10"
     : danger
-      ? "border-blood/70 bg-blood/10 shadow-[0_0_28px_-6px_#e11d48]"
-      : "border-phantom/70 bg-phantom/10 shadow-[0_0_28px_-6px_#7e22ce]";
+      ? "border-blood/60 [--glow:rgb(225_29_72/0.5)]"
+      : "border-phantom/60 [--glow:rgb(168_85_247/0.5)]";
+
+  // Each spirit levitates on its own rhythm, derived from its id.
+  const dur = 4.2 + hash01(bill.id, 1) * 2.6;
+  const amp = 5 + hash01(bill.id, 2) * 6;
+  const sway = 0.3 + hash01(bill.id, 3) * 0.5;
+  const delay = (index % 5) * 0.15 + hash01(bill.id, 4) * 1.2;
+  const float = spectral && !banishing && !reduce;
 
   return (
     <motion.li
@@ -78,15 +115,15 @@ export function SpectralBillCard({ currency, item, index, onExorcise, onEdit }: 
       <motion.div
         animate={
           banishing
-            ? { opacity: 0, scale: 0.55, y: -60, rotate: 7, filter: "blur(10px)" }
-            : { opacity: 1, scale: 1, y: 0, rotate: 0, filter: "blur(0px)" }
+            ? { opacity: 0, scale: 0.55, y: -60, rotate: 7, filter: "blur(10px) brightness(1.9)" }
+            : { opacity: 1, scale: 1, y: 0, rotate: 0, filter: "blur(0px) brightness(1)" }
         }
         transition={{ duration: banishing ? BANISH_MS / 1000 : 0.3, ease: "easeIn" }}
       >
         {editing ? (
           <section
             aria-label={`Edit ${bill.name}`}
-            className="rounded-2xl border border-phantom/70 bg-crypt/90 p-4 backdrop-blur"
+            className="glass rounded-2xl border border-phantom/60 p-4 backdrop-blur-md [--glow:rgb(168_85_247/0.4)]"
           >
             <BillForm
               idPrefix={`edit-${bill.id}`}
@@ -111,68 +148,75 @@ export function SpectralBillCard({ currency, item, index, onExorcise, onEdit }: 
             />
           </section>
         ) : (
-        <motion.article
-          aria-label={`${bill.name}, ${formatMoney(bill.amount, currency)}, ${dueLabel(daysUntil)}`}
-          animate={spectral && !banishing ? { y: [0, -6, 0] } : { y: 0 }}
-          transition={spectral ? { duration: 4 + (index % 3), repeat: Infinity, ease: "easeInOut", delay: index * 0.35 } : undefined}
-          className={`flex flex-col gap-3 rounded-2xl border p-4 backdrop-blur sm:flex-row sm:items-center ${tone}`}
-        >
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            {spectral ? (
-              <Ghost aria-hidden className={`h-9 w-9 shrink-0 ${danger ? "text-blood" : "text-phantom-soft"} animate-flicker`} />
-            ) : (
-              <CategoryIcon category={bill.category} className="h-7 w-7 shrink-0 text-zinc-500" />
-            )}
-            <div className="min-w-0">
-              <h3 className="truncate font-semibold text-bone">{bill.name}</h3>
-              <p className="text-xs text-zinc-400">
-                {bill.category} · {bill.kind === "subscription" ? "Recurring monthly" : "One-time"} · {formatDate(bill.dueDate)}
-              </p>
-              <div className="mt-1 flex flex-wrap gap-1.5">
-                <Chip tone={overdue ? "blood" : item.dueSoon ? "phantom" : "zinc"}>{dueLabel(daysUntil)}</Chip>
-                {overBudget && <Chip tone="blood">Pushes you over budget</Chip>}
+          <motion.article
+            aria-label={`${bill.name}, ${formatMoney(bill.amount, currency)}, ${dueLabel(daysUntil)}`}
+            onPointerMove={onPointerMove}
+            onPointerLeave={resetTilt}
+            style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 900 }}
+            animate={float ? { y: [0, -amp, 0], rotate: [-sway, sway, -sway] } : { y: 0, rotate: 0 }}
+            transition={
+              float
+                ? {
+                    y: { duration: dur, repeat: Infinity, ease: "easeInOut", delay },
+                    rotate: { duration: dur * 1.45, repeat: Infinity, ease: "easeInOut", delay },
+                  }
+                : { duration: 0.3 }
+            }
+            className={`glass flex flex-col gap-3 rounded-2xl border p-4 backdrop-blur-md sm:flex-row sm:items-center ${tone}`}
+          >
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <SpiritIcon mood={mood} className={spectral ? "h-12 w-12" : "h-10 w-10 opacity-80"} />
+              <div className="min-w-0">
+                <h3 className="truncate font-semibold text-bone">{bill.name}</h3>
+                <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-zinc-300">
+                  <CategoryIcon category={bill.category} className="h-3.5 w-3.5 text-zinc-400" />
+                  {bill.category} · {bill.kind === "subscription" ? "Recurring monthly" : "One-time"} · {formatDate(bill.dueDate)}
+                </p>
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  <Chip tone={overdue ? "blood" : item.dueSoon ? "phantom" : "zinc"}>{dueLabel(daysUntil)}</Chip>
+                  {overBudget && <Chip tone="blood">Pushes you over budget</Chip>}
+                </div>
               </div>
             </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-            <span className="text-xl font-bold tabular-nums text-bone">{formatMoney(bill.amount, currency)}</span>
-            <div className="flex flex-wrap gap-2">
-              <button
-                ref={editBtn}
-                type="button"
-                disabled={!!banishing}
-                onClick={() => setEditing(true)}
-                aria-label={`Edit ${bill.name}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-600 px-3 py-2 text-sm font-semibold text-zinc-300 transition hover:border-phantom-soft hover:text-phantom-soft disabled:opacity-60"
-              >
-                <Pencil aria-hidden className="h-4 w-4" /> Edit
-              </button>
-              <button
-                type="button"
-                disabled={!!banishing}
-                onClick={() => banish("paid")}
-                aria-label={`Exorcise ${bill.name}: mark as paid`}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-ecto px-3 py-2 text-sm font-semibold text-obsidian transition hover:brightness-110 disabled:opacity-60"
-              >
-                <Flame aria-hidden className="h-4 w-4" /> Exorcise
-              </button>
-              {bill.kind === "subscription" && (
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+              <span className="text-xl font-bold tabular-nums text-bone">{formatMoney(bill.amount, currency)}</span>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  ref={editBtn}
+                  type="button"
+                  disabled={!!banishing}
+                  onClick={() => setEditing(true)}
+                  aria-label={`Edit ${bill.name}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-600 px-3 py-2 text-sm font-semibold text-zinc-300 transition hover:border-phantom-soft hover:text-phantom-soft disabled:opacity-60"
+                >
+                  <Pencil aria-hidden className="h-4 w-4" /> Edit
+                </button>
                 <button
                   type="button"
                   disabled={!!banishing}
-                  onClick={() => banish("cancelled")}
-                  aria-label={`Sever ${bill.name}: cancel subscription`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-600 px-3 py-2 text-sm font-semibold text-zinc-300 transition hover:border-blood hover:text-rose-400 disabled:opacity-60"
+                  onClick={() => banish("paid")}
+                  aria-label={`Exorcise ${bill.name}: mark as paid`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-ecto px-3 py-2 text-sm font-semibold text-obsidian shadow-[0_0_16px_-2px_rgba(16,185,129,0.6)] transition hover:brightness-110 disabled:opacity-60"
                 >
-                  <Scissors aria-hidden className="h-4 w-4" /> Cancel
+                  <Flame aria-hidden className="h-4 w-4" /> Exorcise
                 </button>
-              )}
+                {bill.kind === "subscription" && (
+                  <button
+                    type="button"
+                    disabled={!!banishing}
+                    onClick={() => banish("cancelled")}
+                    aria-label={`Sever ${bill.name}: cancel subscription`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-600 px-3 py-2 text-sm font-semibold text-zinc-300 transition hover:border-blood hover:text-rose-400 disabled:opacity-60"
+                  >
+                    <Scissors aria-hidden className="h-4 w-4" /> Cancel
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        </motion.article>
+          </motion.article>
         )}
       </motion.div>
-      {banishing && <ExorcismBurst />}
+      {banishing && <ExorcismBurst outcome={banishing} />}
     </motion.li>
   );
 }

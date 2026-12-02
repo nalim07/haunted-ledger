@@ -5,6 +5,7 @@ import { Coins, Flame, ShieldCheck } from "lucide-react";
 import { currencySymbol, formatMoney, moneyStep, roundMoney } from "@/lib/money";
 import { HAUNT } from "@/lib/haunt";
 import type { Analysis } from "@/lib/ledger";
+import { CornerOrnaments } from "./CornerOrnaments";
 import { CurrencySelect } from "./CurrencySelect";
 import { HauntingMeter } from "./HauntingMeter";
 
@@ -24,9 +25,10 @@ export function CursedVault({ currency, onCurrencyChange, budget, analysis, onBu
   return (
     <section
       aria-labelledby="vault-title"
-      className={`rounded-2xl border bg-crypt/80 p-5 shadow-[0_0_40px_-10px_currentColor] backdrop-blur transition-colors duration-700 sm:p-6 ${h.border} ${h.text}`}
+      className={`glass overflow-hidden rounded-2xl border p-5 backdrop-blur-md transition-colors duration-700 sm:p-8 ${h.border} ${h.glow}`}
     >
-      <div className="text-bone">
+      <CornerOrnaments className={h.text} />
+      <div className="relative text-bone">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <h2 id="vault-title" className="font-gothic text-xl font-extrabold">
             The Cursed Vault
@@ -59,8 +61,8 @@ export function CursedVault({ currency, onCurrencyChange, budget, analysis, onBu
           </div>
         </div>
 
-        <dl className="mb-6 grid gap-3 sm:grid-cols-3">
-          <Stat icon={<Flame aria-hidden className="h-5 w-5 text-phantom-soft" />} label="Spending this month" value={formatMoney(analysis.outstanding, currency)} />
+        <dl className="mb-8 grid gap-3 sm:grid-cols-3">
+          <Stat big icon={<Flame aria-hidden className="h-5 w-5 text-phantom-soft" />} label="Spending this month" value={formatMoney(analysis.outstanding, currency)} />
           <Stat
             icon={<ShieldCheck aria-hidden className={`h-5 w-5 ${over ? "text-blood" : "text-ecto"}`} />}
             label={over ? "Over the limit by" : "Remaining safe budget"}
@@ -76,14 +78,14 @@ export function CursedVault({ currency, onCurrencyChange, budget, analysis, onBu
   );
 }
 
-function Stat({ icon, label, value, tone = "text-bone" }: { icon: React.ReactNode; label: string; value: string; tone?: string }) {
+function Stat({ icon, label, value, tone = "text-bone", big = false }: { icon: React.ReactNode; label: string; value: string; tone?: string; big?: boolean }) {
   return (
-    <div className="rounded-xl border border-zinc-800 bg-obsidian/60 p-4">
+    <div className="rounded-xl border border-white/10 bg-black/35 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),inset_0_-8px_16px_-8px_rgba(0,0,0,0.6)]">
       <dt className="flex items-center gap-2 text-xs uppercase tracking-wider text-zinc-400">
         {icon}
         {label}
       </dt>
-      <dd className={`mt-1 text-2xl font-bold tabular-nums ${tone}`}>{value}</dd>
+      <dd className={`mt-1 font-bold tabular-nums ${big ? "text-3xl text-bone" : "text-2xl"} ${tone}`}>{value}</dd>
     </div>
   );
 }

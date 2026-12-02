@@ -49,7 +49,8 @@ src/
     BillSections.tsx      "Spectral Bills" and "Lurking in the Shadows" lists
     SpectralBillCard.tsx  one card, Exorcise / Cancel, banish animation
     ExorcismBurst.tsx     mystic shield, soul wisps, sparks
-    AddBillForm.tsx       "Conjure a Bill" form and validation
+    AddBillForm.tsx       "Conjure a Bill" section
+    BillForm.tsx          fields, validation and layout shared by the add and edit forms
     GraveyardLedger.tsx   history as engraved tombstones, plus summary
     CategoryIcon.tsx      category -> Lucide icon
   hooks/
@@ -226,6 +227,20 @@ Pending timers are cleared when a card unmounts.
 ## Demo data
 
 `buildDemoLedger(today)` returns a 1,200 budget in `USD`, 10 Bills, and 3 Graveyard entries. Each due date is `today + offset`, clamped to `monthEnd`. One Bill is 2 days overdue. The total is about $1,140, which is 95% of the budget, so the demo opens in Possessed and drops through Uneasy as the user exorcises Bills.
+
+## Bill form layout
+
+`BillForm` is one grid shared by "Conjure a Bill" and the inline edit form.
+
+| Width | Layout |
+| --- | --- |
+| Below 640px | 2 columns. Name, Due date, and Type take the full row. Amount and Category share a row. Buttons are full width and stacked, and an error appears above them |
+| 640px and up | 6 columns. Name takes a row, then Amount, Category, and Due date on one row, then Type, then the buttons |
+| 1024px and up | 12 columns. Name (3), Amount (2), Category (2), Due date (2), and Type (3) sit in one row, with the buttons below |
+
+- Every control is 44px tall (`h-11`). Text is 16px below 640px and 14px above it.
+- The Type control is a segmented control. Each option is a `<label>` around a visually hidden radio input. The checked option is purple and shows a check icon, so the state is never color only, and the focus ring comes from `has-[:focus-visible]`.
+- The amount field uses `inputMode="numeric"` for zero-decimal currencies and `"decimal"` for the rest.
 
 ## Atmosphere and styling
 

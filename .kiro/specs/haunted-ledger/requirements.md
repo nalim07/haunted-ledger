@@ -42,7 +42,7 @@ Haunted Ledger is a personal finance and subscription tracker with a gothic Hall
 
 #### Acceptance Criteria
 
-1. The system SHALL provide a form with name, amount, category, due date, and type (Recurring or One-time).
+1. The system SHALL provide a form with name, amount, category, due date, and type (Recurring or One-time). The type SHALL be a two-option segmented control built from radio inputs, so it stays keyboard and screen-reader accessible.
 2. The category SHALL be one of Streaming, Cloud, Fitness, Utilities, Housing, Food, Software, or Other.
 3. WHEN the user submits the form with an empty name, an amount that is not greater than 0, or an invalid due date, the system SHALL NOT add the Bill and SHALL show a themed error message in an alert region.
 4. WHEN the form is valid, the system SHALL add the Bill, round the amount to cents, trim the name to at most 60 characters, and clear the name and amount fields.
@@ -126,6 +126,10 @@ Haunted Ledger is a personal finance and subscription tracker with a gothic Hall
 8. WHEN the user's system requests reduced motion, CSS animations (fog, ghost drift, flicker) SHALL be disabled and Framer Motion animations SHALL be reduced.
 9. Level and status SHALL NOT be conveyed by color alone. Each SHALL also have a text label.
 10. The layout SHALL work from 320px wide phones to desktop with no horizontal scrolling.
+11. Every control in the add and edit Bill forms SHALL be at least 44px tall, and text fields SHALL use 16px text on phones so that mobile browsers do not zoom on focus.
+12. On desktop the Bill form fields SHALL sit in one aligned row of equal height. On a phone they SHALL stack in one or two columns, and the submit and cancel buttons SHALL be full width.
+13. On a phone, a form error SHALL appear above the buttons so the on-screen keyboard does not hide it.
+14. The amount field SHALL open a numeric keypad, and a decimal keypad only for currencies that have decimals.
 
 ### Requirement 8: Universal currency
 

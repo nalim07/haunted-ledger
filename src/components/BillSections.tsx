@@ -3,6 +3,7 @@
 import { AnimatePresence } from "framer-motion";
 import { Eye, Skull } from "lucide-react";
 import type { AnnotatedBill } from "@/lib/ledger";
+import type { BillFields } from "@/lib/billInput";
 import type { BanishKind } from "@/lib/types";
 import { SpectralBillCard } from "./SpectralBillCard";
 
@@ -10,9 +11,10 @@ interface Props {
   spectral: AnnotatedBill[];
   lurking: AnnotatedBill[];
   onExorcise: (id: string, outcome: BanishKind) => void;
+  onEdit: (id: string, fields: BillFields) => void;
 }
 
-export function BillSections({ spectral, lurking, onExorcise }: Props) {
+export function BillSections({ spectral, lurking, onExorcise, onEdit }: Props) {
   return (
     <>
       <section aria-labelledby="spectral-title">
@@ -30,7 +32,7 @@ export function BillSections({ spectral, lurking, onExorcise }: Props) {
           <ul className="flex flex-col gap-3">
             <AnimatePresence mode="popLayout">
               {spectral.map((it, i) => (
-                <SpectralBillCard key={it.bill.id} item={it} index={i} onExorcise={onExorcise} />
+                <SpectralBillCard key={it.bill.id} item={it} index={i} onExorcise={onExorcise} onEdit={onEdit} />
               ))}
             </AnimatePresence>
           </ul>
@@ -50,7 +52,7 @@ export function BillSections({ spectral, lurking, onExorcise }: Props) {
           <ul className="flex flex-col gap-3">
             <AnimatePresence mode="popLayout">
               {lurking.map((it, i) => (
-                <SpectralBillCard key={it.bill.id} item={it} index={i} onExorcise={onExorcise} />
+                <SpectralBillCard key={it.bill.id} item={it} index={i} onExorcise={onExorcise} onEdit={onEdit} />
               ))}
             </AnimatePresence>
           </ul>

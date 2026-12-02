@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { useLedger } from "@/hooks/useLedger";
+import type { BillFields } from "@/lib/billInput";
 import type { BanishKind } from "@/lib/types";
 import { AddBillForm } from "./AddBillForm";
 import { Atmosphere } from "./Atmosphere";
@@ -12,8 +13,17 @@ import { GraveyardLedger } from "./GraveyardLedger";
 import { Header } from "./Header";
 
 export function HauntedLedgerApp() {
-  const { state, analysis, isEmpty, setBudget, addBill, exorcise, summonDemo, resetVault } = useLedger();
+  const { state, analysis, isEmpty, setBudget, addBill, updateBill, exorcise, summonDemo, resetVault } = useLedger();
   const [notice, setNotice] = useState("");
+
+  function handleEdit(id: string, fields: BillFields) {
+    updateBill(id, fields);
+    setNotice(`${fields.name} has been reshaped.`);
+  }
+
+  function handleSummon() {
+    summonDemo();
+  }
 
   function handleExorcise(id: string, outcome: BanishKind) {
     const bill = exorcise(id, outcome);
@@ -38,7 +48,7 @@ export function HauntedLedgerApp() {
         <Header
           hasData={!!state && !isEmpty}
           disabled={!ready}
-          onSummon={summonDemo}
+          onSummon={handleSummon}
           onReset={() => {
             resetVault();
             setNotice("The vault has been wiped clean.");
@@ -53,7 +63,7 @@ export function HauntedLedgerApp() {
                 </p>
               )}
               <CursedVault budget={state.budget} analysis={analysis} onBudgetChange={setBudget} />
-              <BillSections spectral={analysis.spectral} lurking={analysis.lurking} onExorcise={handleExorcise} />
+              <BillSections spectral={analysis.spectral} lurking={analysis.lurking} onExorcise={handleExorcise} onEdit={handleEdit} />
               <AddBillForm onAdd={addBill} />
               <GraveyardLedger entries={state.graveyard} />
             </>
@@ -63,7 +73,7 @@ export function HauntedLedgerApp() {
             </p>
           )}
         </main>
-        <footer className="relative z-10 border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
+        <footer className="relative z-10 border-t border-zinc-900 py-4 text-center text-xs text-zinc-400">
           Your ledger lives only in this browser&apos;s LocalStorage. No spirits leave the crypt.
         </footer>
         <div role="status" aria-live="polite" className="sr-only">{notice}</div>

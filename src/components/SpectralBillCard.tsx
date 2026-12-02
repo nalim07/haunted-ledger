@@ -2,18 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Flame, Ghost, Scissors } from "lucide-react";
+import { Flame, Ghost, Pencil, Save, Scissors } from "lucide-react";
+import type { BillFields } from "@/lib/billInput";
 import { formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { AnnotatedBill } from "@/lib/ledger";
 import type { BanishKind } from "@/lib/types";
 import { CategoryIcon } from "./CategoryIcon";
+import { BillForm } from "./BillForm";
 import { ExorcismBurst } from "./ExorcismBurst";
 
 interface Props {
   item: AnnotatedBill;
   index: number;
   onExorcise: (id: string, outcome: BanishKind) => void;
+  onEdit: (id: string, fields: BillFields) => void;
 }
 
 const BANISH_MS = 850;
@@ -25,9 +28,11 @@ function dueLabel(days: number) {
   return `Due in ${days} days`;
 }
 
-export function SpectralBillCard({ item, index, onExorcise }: Props) {
+export function SpectralBillCard({ item, index, onExorcise, onEdit }: Props) {
   const { bill, spectral, overdue, overBudget, daysUntil } = item;
   const reduce = useReducedMotion();
+  const [editing, setEditing] = useState(false);
+  const editBtn = useRef<HTMLButtonElement>(null);
   const [banishing, setBanishing] = useState<BanishKind | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -46,6 +51,12 @@ export function SpectralBillCard({ item, index, onExorcise }: Props) {
       onExorcise(bill.id, outcome);
       setBanishing(null);
     }, BANISH_MS);
+  }
+
+  function closeEdit() {
+    setEditing(false);
+    // Return focus to the Edit button once it is back in the DOM.
+    requestAnimationFrame(() => editBtn.current?.focus());
   }
 
   const danger = overdue || overBudget;
@@ -71,6 +82,33 @@ export function SpectralBillCard({ item, index, onExorcise }: Props) {
         }
         transition={{ duration: banishing ? BANISH_MS / 1000 : 0.3, ease: "easeIn" }}
       >
+        {editing ? (
+          <section
+            aria-label={`Edit ${bill.name}`}
+            className="rounded-2xl border border-phantom/70 bg-crypt/90 p-4 backdrop-blur"
+          >
+            <BillForm
+              idPrefix={`edit-${bill.id}`}
+              ariaLabel={`Edit ${bill.name}`}
+              initial={{ name: bill.name, amount: bill.amount, category: bill.category, dueDate: bill.dueDate, kind: bill.kind }}
+              autoFocus
+              onSubmit={(fields) => {
+                onEdit(bill.id, fields);
+                closeEdit();
+              }}
+              onCancel={closeEdit}
+              submitLabel={
+                <button
+                  type="submit"
+                  aria-label={`Save changes to ${bill.name}`}
+                  className="inline-flex items-center gap-2 rounded-lg bg-ecto px-4 py-2 text-sm font-semibold text-obsidian transition hover:brightness-110"
+                >
+                  <Save aria-hidden className="h-4 w-4" /> Save changes
+                </button>
+              }
+            />
+          </section>
+        ) : (
         <motion.article
           aria-label={`${bill.name}, ${formatMoney(bill.amount)}, ${dueLabel(daysUntil)}`}
           animate={spectral && !banishing ? { y: [0, -6, 0] } : { y: 0 }}
@@ -94,9 +132,19 @@ export function SpectralBillCard({ item, index, onExorcise }: Props) {
               </div>
             </div>
           </div>
-          <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
             <span className="text-xl font-bold tabular-nums text-bone">{formatMoney(bill.amount)}</span>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <button
+                ref={editBtn}
+                type="button"
+                disabled={!!banishing}
+                onClick={() => setEditing(true)}
+                aria-label={`Edit ${bill.name}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-600 px-3 py-2 text-sm font-semibold text-zinc-300 transition hover:border-phantom-soft hover:text-phantom-soft disabled:opacity-60"
+              >
+                <Pencil aria-hidden className="h-4 w-4" /> Edit
+              </button>
               <button
                 type="button"
                 disabled={!!banishing}
@@ -112,7 +160,7 @@ export function SpectralBillCard({ item, index, onExorcise }: Props) {
                   disabled={!!banishing}
                   onClick={() => banish("cancelled")}
                   aria-label={`Sever ${bill.name}: cancel subscription`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-600 px-3 py-2 text-sm font-semibold text-zinc-300 transition hover:border-blood hover:text-blood disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-600 px-3 py-2 text-sm font-semibold text-zinc-300 transition hover:border-blood hover:text-rose-400 disabled:opacity-60"
                 >
                   <Scissors aria-hidden className="h-4 w-4" /> Cancel
                 </button>
@@ -120,6 +168,7 @@ export function SpectralBillCard({ item, index, onExorcise }: Props) {
             </div>
           </div>
         </motion.article>
+        )}
       </motion.div>
       {banishing && <ExorcismBurst />}
     </motion.li>

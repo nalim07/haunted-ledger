@@ -76,6 +76,16 @@ export function useLedger() {
     [setState],
   );
 
+  /** Replace a bill's fields in place. Keeps the id; the Graveyard is untouched. */
+  const updateBill = useCallback(
+    (id: string, fields: NewBill) =>
+      setState((s) => ({
+        ...s,
+        bills: s.bills.map((b) => (b.id === id ? { ...fields, id } : b)),
+      })),
+    [setState],
+  );
+
   /** Pay (or cancel) a bill. Paid subscriptions return next cycle. Returns the banished bill. */
   const exorcise = useCallback(
     (id: string, outcome: BanishKind): Bill | undefined => {
@@ -117,5 +127,5 @@ export function useLedger() {
 
   const isEmpty = !!state && state.bills.length === 0 && state.graveyard.length === 0;
 
-  return { state, analysis, today, isEmpty, setBudget, addBill, exorcise, summonDemo, resetVault };
+  return { state, analysis, today, isEmpty, setBudget, addBill, updateBill, exorcise, summonDemo, resetVault };
 }

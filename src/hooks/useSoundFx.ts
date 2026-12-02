@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useLocalStorage } from "./useLocalStorage";
 
-export type Sfx = "exorcise" | "sever" | "summon" | "heartbeat" | "on";
+export type Sfx = "exorcise" | "sever" | "summon" | "conjure" | "heartbeat" | "on";
 
 /** Own key: the ledger schema is untouched. Absent or invalid means muted. */
 const KEY = "haunted-ledger:sound:v1";
@@ -176,6 +176,14 @@ function play(e: Engine, sfx: Sfx, calm: boolean) {
       if (!calm) whoosh(e, { from: 200, to: 3000, at: 0, dur: 0.8, gain: 0.07 });
       [220, 261.63, 329.63, 392].forEach((f, i) => tone(e, { type: "triangle", freq: f, at: 0.08 + i * 0.12, dur: 0.6, gain: 0.07, vibrato: true }));
       tone(e, { type: "sine", freq: 880, at: 0.6, dur: 1.1, gain: 0.06, vibrato: true });
+      break;
+    case "conjure":
+      // A short, quiet call to the dead: a rising breath, a low bell, and a high answer.
+      if (!calm) {
+        whoosh(e, { from: 300, to: 1800, at: 0, dur: 0.35, gain: 0.06 });
+        tone(e, { type: "sine", freq: 196, at: 0.04, dur: 0.9, gain: 0.09, vibrato: true });
+      }
+      tone(e, { type: "sine", freq: 587.33, at: 0.18, dur: 0.55, gain: 0.05, vibrato: true });
       break;
     case "heartbeat":
       if (calm) break;

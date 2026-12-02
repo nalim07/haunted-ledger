@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig } from "framer-motion";
-import { useLedger } from "@/hooks/useLedger";
+import { useLedger, type NewBill } from "@/hooks/useLedger";
 import { useSoundFx } from "@/hooks/useSoundFx";
 import type { BillFields } from "@/lib/billInput";
 import type { BanishKind, HauntLevel } from "@/lib/types";
@@ -34,6 +34,11 @@ export function HauntedLedgerApp() {
   function handleEdit(id: string, fields: BillFields) {
     updateBill(id, fields);
     setNotice(`${fields.name} has been reshaped.`);
+  }
+
+  function handleAdd(bill: NewBill) {
+    addBill(bill);
+    play("conjure");
   }
 
   function handleSummon() {
@@ -92,7 +97,7 @@ export function HauntedLedgerApp() {
               )}
               <CursedVault currency={state.currency} onCurrencyChange={handleCurrency} budget={state.budget} analysis={analysis} onBudgetChange={setBudget} />
               <BillSections currency={state.currency} spectral={analysis.spectral} lurking={analysis.lurking} onExorcise={handleExorcise} onEdit={handleEdit} onBanishStart={(o) => play(o === "paid" ? "exorcise" : "sever")} />
-              <AddBillForm currency={state.currency} onAdd={addBill} />
+              <AddBillForm currency={state.currency} onAdd={handleAdd} />
               <GraveyardLedger entries={state.graveyard} currency={state.currency} />
             </>
           ) : (

@@ -25,7 +25,7 @@ const isMoney = (n: unknown): n is number =>
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null;
 
-function parseLedger(raw: unknown): LedgerState {
+export function parseLedger(raw: unknown): LedgerState {
   if (!isRecord(raw)) return EMPTY_LEDGER;
   const bills = (Array.isArray(raw.bills) ? raw.bills : []).flatMap((b): Bill[] =>
     isRecord(b) &&
